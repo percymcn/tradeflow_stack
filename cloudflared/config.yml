@@ -1,0 +1,9 @@
+# These fields are ignored when using a token-based tunnel; safe to keep for local dev.
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+
+ingress:
+  - hostname: ${PRIMARY_HOSTNAME}
+    service: http://api:${PORT_INTERNAL}
+
+  - service: http_status:404

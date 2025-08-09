@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes"]
+    restart: always
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # MAP RANDOM HOST PORT -> fixed internal port (avoids collisions)
+    ports:
+      - "0:${PORT_INTERNAL:-5002}"
+    env_file:
+      - .env
+    environment:
+      PORT_API: ${PORT_INTERNAL:-5002}
+    depends_on:
+      - redis
+    volumes:
+      - ./data:/data
+    restart: always
+
+  # Optional: Cloudflare Tunnel for public URL (ignores random host port; targets internal service)
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    volumes:
+      - ./cloudflared:/etc/cloudflared
+    working_dir: /etc/cloudflared
+    depends_on:
+      - api
+    restart: always
+
